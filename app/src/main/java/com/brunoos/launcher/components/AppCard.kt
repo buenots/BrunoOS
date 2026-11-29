@@ -2,6 +2,8 @@ package com.brunoos.launcher.components
 
 import android.content.Context
 import android.view.Gravity
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import com.brunoos.launcher.applications.AppInfo
@@ -36,7 +38,11 @@ class AppCard(ctx: Context, compact: Boolean) : LinearLayout(ctx) {
 
     override fun setSelected(selected: Boolean) {
         super.setSelected(selected)
-        val t = if (selected) 1.06f else 1f
-        animate().scaleX(t).scaleY(t).setDuration(110).start()
+        val t = if (selected) 1.09f else 1f
+        val lift = if (selected) -Ui.f(6f) else 0f
+        animate().scaleX(t).scaleY(t).translationY(lift)
+            .setInterpolator(if (selected) OvershootInterpolator(2.2f) else DecelerateInterpolator())
+            .setDuration(if (selected) 220L else 140L)
+            .start()
     }
 }

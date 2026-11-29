@@ -6,6 +6,8 @@ import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import com.brunoos.launcher.theme.Palette
@@ -55,5 +57,11 @@ class MenuItem(ctx: Context, iconRes: Int, text: String) : LinearLayout(ctx) {
     override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
         refresh()
+        pivotX = 0f
+        pivotY = height / 2f
+        val t = if (gainFocus) 1.07f else 1f
+        animate().scaleX(t).scaleY(t)
+            .setInterpolator(if (gainFocus) OvershootInterpolator(2f) else DecelerateInterpolator())
+            .setDuration(if (gainFocus) 200L else 130L).start()
     }
 }

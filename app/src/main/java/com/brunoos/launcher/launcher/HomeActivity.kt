@@ -193,6 +193,13 @@ class HomeActivity : Activity() {
         if (i == 2) ensureSearch()
         applyVisibility()
         linkFocus()
+        val shown: View? = when (i) { 0 -> if (hasStreaming) homeGrid else homeEmpty; 1 -> appsGrid; else -> search }
+        shown?.let {
+            it.alpha = 0f
+            it.translationX = Ui.f(40f)
+            it.animate().alpha(1f).translationX(0f).setDuration(220)
+                .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+        }
     }
 
     private fun ensureApps(): AppGrid {

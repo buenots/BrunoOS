@@ -10,6 +10,13 @@ import com.brunoos.launcher.theme.Palette
 import com.brunoos.launcher.utils.Ui
 
 class HeaderButton(ctx: Context, res: Int) : ImageView(ctx) {
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: android.graphics.Rect?) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        val t = if (gainFocus) 1.18f else 1f
+        animate().scaleX(t).scaleY(t).rotation(if (gainFocus) 45f else 0f)
+            .setInterpolator(android.view.animation.DecelerateInterpolator()).setDuration(200).start()
+    }
+
     init {
         id = View.generateViewId()
         setImageResource(res)
