@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.BrunoOS" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bruno_black</item>
+        <item name="android:statusBarColor">@color/bruno_black</item>
+        <item name="android:navigationBarColor">@color/bruno_black</item>
+        <item name="android:colorControlActivated">#3DE860</item>
+    </style>
+</resources>
