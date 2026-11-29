@@ -105,7 +105,7 @@ class MainActivity : Activity() {
                     gravity = Gravity.CENTER_VERTICAL
                     setPadding(dp(16), 0, dp(16), 0)
                     minHeight = dp(58)
-                    background = rounded(panel, dp(13))
+                    setBackground(rounded(panel, dp(13)))
                     isFocusable = true
                     isFocusableInTouchMode = true
                     tag = app.activityInfo.packageName
