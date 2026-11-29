@@ -40,7 +40,7 @@ class MainActivity : Activity() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(26), dp(22), dp(26), dp(20))
-            setBackgroundColor(background)
+            setBackgroundColor(this@MainActivity.background)
             isFocusableInTouchMode = true
         }
 
