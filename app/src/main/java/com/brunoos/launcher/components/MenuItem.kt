@@ -10,6 +10,7 @@ import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
+import com.brunoos.launcher.app.BrunoApp
 import com.brunoos.launcher.theme.Palette
 import com.brunoos.launcher.utils.Ui
 
@@ -60,6 +61,12 @@ class MenuItem(ctx: Context, iconRes: Int, text: String) : LinearLayout(ctx) {
         pivotX = 0f
         pivotY = height / 2f
         val t = if (gainFocus) 1.07f else 1f
+        if (!BrunoApp.prefs.animations) {
+            animate().cancel()
+            scaleX = t
+            scaleY = t
+            return
+        }
         animate().scaleX(t).scaleY(t)
             .setInterpolator(if (gainFocus) OvershootInterpolator(2f) else DecelerateInterpolator())
             .setDuration(if (gainFocus) 200L else 130L).start()

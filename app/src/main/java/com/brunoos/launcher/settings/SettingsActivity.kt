@@ -1,6 +1,7 @@
 package com.brunoos.launcher.settings
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -12,6 +13,7 @@ import android.os.Looper
 import android.os.Process
 import android.provider.Settings
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AbsListView
@@ -20,7 +22,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
-import android.widget.Toast
 import com.brunoos.launcher.app.BrunoApp
 import com.brunoos.launcher.applications.AppInfo
 import com.brunoos.launcher.applications.AppRepository
@@ -28,6 +29,7 @@ import com.brunoos.launcher.components.CardStyle
 import com.brunoos.launcher.launcher.HomeActivity
 import com.brunoos.launcher.theme.Palette
 import com.brunoos.launcher.utils.DateText
+import com.brunoos.launcher.utils.SystemIntents
 import com.brunoos.launcher.utils.Ui
 import java.util.Calendar
 
@@ -39,7 +41,7 @@ private class Row(
     var action: (() -> Unit)? = null
 )
 
-private class RowView(ctx: android.content.Context) : LinearLayout(ctx) {
+private class RowView(ctx: Context) : LinearLayout(ctx) {
     private val title = Ui.text(ctx, 30f, Palette.TEXT, false)
     private val sub = Ui.text(ctx, 22f, Palette.TEXT_DIM, false)
     private val value = Ui.text(ctx, 26f, Palette.accent, true)
@@ -67,13 +69,24 @@ private class RowView(ctx: android.content.Context) : LinearLayout(ctx) {
 }
 
 class SettingsActivity : Activity() {
+    private companion object {
+        const val ROOT = 0
+        const val APPS = 1
+        const val ORDER = 2
+        val NIGHT = arrayOf("Automático (22h–6h)", "Desligado", "Sempre ligado")
+        val PERF = arrayOf("Automático", "Completo", "Leve")
+        val AMBIENT = intArrayOf(0, 5, 10, 20)
+    }
+
     private lateinit var list: ListView
     private lateinit var tvTitle: TextView
     private lateinit var tvSub: TextView
     private val adapter = RowAdapter()
     private var rows: List<Row> = emptyList()
-    private var appsPage = false
+    private var pageId = ROOT
     private var installed: List<AppInfo> = emptyList()
+    private var orderList: MutableList<String> = ArrayList()
+    private var moving = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,6 +112,22 @@ class SettingsActivity : Activity() {
         list.setPadding(Ui.px(14f), Ui.px(20f), Ui.px(14f), Ui.px(24f))
         list.adapter = adapter
         list.setOnItemClickListener { _, _, p, _ -> rows.getOrNull(p)?.action?.invoke() }
+        // Reordenar: com um cartão "pego", ▲ ▼ movem e OK solta
+        list.setOnKeyListener { _, keyCode, ev ->
+            if (pageId == ORDER && moving >= 0 && ev.action == KeyEvent.ACTION_DOWN) {
+                when (keyCode) {
+                    KeyEvent.KEYCODE_DPAD_UP -> moveItem(-1)
+                    KeyEvent.KEYCODE_DPAD_DOWN -> moveItem(1)
+                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                        val at = moving
+                        moving = -1
+                        showOrder(at)
+                    }
+                    else -> return@setOnKeyListener false
+                }
+                true
+            } else false
+        }
         col.addView(list, LinearLayout.LayoutParams(Ui.MATCH, 0, 1f))
 
         setContentView(root)
@@ -113,13 +142,21 @@ class SettingsActivity : Activity() {
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        if (appsPage) showRoot() else finish()
+        when {
+            pageId == ORDER && moving >= 0 -> {
+                val at = moving
+                moving = -1
+                showOrder(at)
+            }
+            pageId != ROOT -> showRoot()
+            else -> finish()
+        }
     }
 
     // ---------- páginas ----------
 
     private fun showRoot() {
-        appsPage = false
+        pageId = ROOT
         tvTitle.text = "Configurações"
         tvSub.text = "BrunoOS • Sempre com você."
         val p = BrunoApp.prefs
@@ -127,6 +164,8 @@ class SettingsActivity : Activity() {
             packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
         } catch (e: Exception) { "?" }
         val now = Calendar.getInstance()
+        val ambIdx = AMBIENT.indexOf(p.ambientMinutes).coerceAtLeast(0)
+        val perfNow = if (p.lite) "Leve" else "Completo"
         rows = listOf(
             Row("APARÊNCIA", header = true),
             Row("Cor de destaque", "Muda a cor principal do BrunoOS", Palette.ACCENTS[p.accentIndex].name) {
@@ -139,26 +178,58 @@ class SettingsActivity : Activity() {
                 p.decorBackground = !p.decorBackground
                 showRoot()
             },
+            Row("Modo noturno", "Escurece a interface à noite", NIGHT[p.night.coerceIn(0, 2)]) {
+                p.night = (p.night + 1) % 3
+                showRoot()
+            },
+            Row("DESEMPENHO", header = true),
+            Row("Modo de desempenho",
+                "Agora: " + perfNow + if (p.lowRam) " • pouca RAM detectada" else "",
+                PERF[p.perfMode.coerceIn(0, 2)]) {
+                p.perfMode = (p.perfMode + 1) % 3
+                showRoot()
+            },
+            Row("Reduzir animações", "Cartões e menu mudam de estado sem animar",
+                if (p.reduceAnim) "Ligado" else "Desligado") {
+                p.reduceAnim = !p.reduceAnim
+                showRoot()
+            },
+            Row("TELA", header = true),
+            Row("Modo ambiente", "Relógio discreto após um tempo parado (protege a imagem)",
+                if (AMBIENT[ambIdx] == 0) "Desligado" else AMBIENT[ambIdx].toString() + " min") {
+                p.ambientMinutes = AMBIENT[(ambIdx + 1) % AMBIENT.size]
+                showRoot()
+            },
             Row("APLICATIVOS", header = true),
             Row("Aplicativos visíveis", "Escolha o que aparece no início e na lista", "›") { showApps() },
+            Row("Ordem dos cartões", "Reordene os apps de streaming da Home", "›") { showOrder(0) },
+            Row("ATALHOS DO SISTEMA", header = true),
+            Row("Wi-Fi", "", "Abrir") { SystemIntents.open(this, Settings.ACTION_WIFI_SETTINGS) },
+            Row("Bluetooth", "", "Abrir") { SystemIntents.open(this, Settings.ACTION_BLUETOOTH_SETTINGS) },
+            Row("Entradas (HDMI/TV)", "Só funciona em aparelhos com TV Input Framework", "Abrir") {
+                SystemIntents.open(this, SystemIntents.TV_INPUTS)
+            },
+            Row("Som", "", "Abrir") { SystemIntents.open(this, Settings.ACTION_SOUND_SETTINGS) },
+            Row("Tela", "", "Abrir") { SystemIntents.open(this, Settings.ACTION_DISPLAY_SETTINGS) },
             Row("SISTEMA", header = true),
             Row("Data e horário", DateText.date(now) + " • " + DateText.time(now), "Ajustar") {
-                openSystem(Settings.ACTION_DATE_SETTINGS)
+                SystemIntents.open(this, Settings.ACTION_DATE_SETTINGS)
             },
             Row("Launcher padrão",
                 if (isDefaultLauncher()) "O BrunoOS está definido como padrão" else "Outro launcher está definido como padrão",
-                "Alterar") { openSystem(Settings.ACTION_HOME_SETTINGS) },
+                "Alterar") { SystemIntents.open(this, Settings.ACTION_HOME_SETTINGS) },
             Row("SOBRE O BRUNOOS", header = true),
             Row("Versão instalada", "", version),
             Row("Dispositivo", Build.MANUFACTURER + " " + Build.MODEL + " • Android " + Build.VERSION.RELEASE +
                 " (API " + Build.VERSION.SDK_INT + ")"),
+            Row("Teclas de atalho", "Vermelha, verde, amarela, azul e 1–7 abrem os cartões da Home. OK longo abre o menu do app."),
             Row("Reiniciar o launcher", "Fecha e abre o BrunoOS novamente", "OK") { restart() }
         )
         adapter.notifyDataSetChanged()
     }
 
     private fun showApps() {
-        appsPage = true
+        pageId = APPS
         tvTitle.text = "Aplicativos visíveis"
         tvSub.text = "OK mostra ou oculta. Voltar retorna às configurações."
         if (installed.isEmpty()) installed = AppRepository.streamingFirst(AppRepository.loadInstalled(this))
@@ -181,24 +252,39 @@ class SettingsActivity : Activity() {
         list.setSelection(0)
     }
 
+    private fun showOrder(select: Int) {
+        pageId = ORDER
+        tvTitle.text = "Ordem dos cartões"
+        tvSub.text = if (moving >= 0) "▲ ▼ movem o cartão. OK solta."
+        else "OK pega um cartão; depois use ▲ ▼ e OK para soltar."
+        if (orderList.isEmpty()) orderList = AppRepository.orderedLabels(BrunoApp.prefs.order)
+        rows = orderList.mapIndexed { i, label ->
+            Row((i + 1).toString() + ". " + label, "", if (i == moving) "◆ movendo" else "") {
+                moving = i
+                showOrder(i)
+            }
+        }
+        adapter.notifyDataSetChanged()
+        list.setSelection(select)
+    }
+
+    private fun moveItem(d: Int) {
+        val to = moving + d
+        if (to < 0 || to >= orderList.size) return
+        val t = orderList[moving]
+        orderList[moving] = orderList[to]
+        orderList[to] = t
+        moving = to
+        BrunoApp.prefs.order = orderList
+        showOrder(to)
+    }
+
     // ---------- ações ----------
 
     private fun isDefaultLauncher(): Boolean {
         val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val ri = packageManager.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)
         return ri?.activityInfo?.packageName == packageName
-    }
-
-    private fun openSystem(action: String) {
-        try {
-            startActivity(Intent(action))
-        } catch (e: Exception) {
-            try {
-                startActivity(Intent(Settings.ACTION_SETTINGS))
-            } catch (e2: Exception) {
-                Toast.makeText(this, "Este aparelho não permite abrir essa tela", Toast.LENGTH_SHORT).show()
-            }
-        }
     }
 
     private fun restart() {

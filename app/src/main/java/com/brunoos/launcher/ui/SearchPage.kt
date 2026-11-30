@@ -15,12 +15,7 @@ import android.widget.LinearLayout
 import com.brunoos.launcher.applications.AppInfo
 import com.brunoos.launcher.theme.Palette
 import com.brunoos.launcher.utils.Ui
-import java.text.Normalizer
-
-private val MARKS = Regex("\\p{M}+")
-
-private fun norm(s: String): String =
-    Normalizer.normalize(s, Normalizer.Form.NFD).replace(MARKS, "").lowercase()
+import com.brunoos.launcher.utils.norm
 
 /** Busca local entre os apps instalados (sem rede). */
 class SearchPage(ctx: Context) : LinearLayout(ctx) {
