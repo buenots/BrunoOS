@@ -40,6 +40,9 @@ object Ui {
         return t
     }
 
+    /** Sombra leve para texto sobre o fundo com gradiente. */
+    fun shadow(t: TextView) = t.setShadowLayer(f(8f), 0f, f(2f), 0xCC000000.toInt())
+
     @Suppress("DEPRECATION")
     fun immersive(w: Window) {
         w.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or

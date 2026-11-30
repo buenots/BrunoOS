@@ -24,9 +24,15 @@ object IconCache {
         } catch (e: Exception) {
             pm.defaultActivityIcon
         }
-        val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val src = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         d.setBounds(0, 0, size, size)
-        d.draw(Canvas(b))
+        d.draw(Canvas(src))
+        val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.shader = BitmapShader(src, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        val rad = size * 0.22f
+        Canvas(b).drawRoundRect(RectF(0f, 0f, size.toFloat(), size.toFloat()), rad, rad, p)
+        src.recycle()
         icons.put(key, b)
         return b
     }

@@ -45,6 +45,10 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("ambient", 10)
         set(v) = edit(false) { putInt("ambient", v) }
 
+    var introSeen: Boolean
+        get() = sp.getBoolean("intro", false)
+        set(v) = edit(false) { putBoolean("intro", v) }
+
     val lowRam: Boolean by lazy { am.isLowRamDevice || am.memoryClass <= 96 }
     val lite: Boolean get() = perfMode == 2 || (perfMode == 0 && lowRam)
     val decor: Boolean get() = decorBackground && !lite

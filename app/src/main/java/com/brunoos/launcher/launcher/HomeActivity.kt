@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Color
 import android.net.ConnectivityManager
 import android.os.Bundle
 import android.os.Handler
@@ -34,6 +35,7 @@ import com.brunoos.launcher.components.MenuItem
 import com.brunoos.launcher.settings.SettingsActivity
 import com.brunoos.launcher.theme.BackgroundView
 import com.brunoos.launcher.theme.Palette
+import com.brunoos.launcher.theme.Type
 import com.brunoos.launcher.ui.AmbientView
 import com.brunoos.launcher.ui.AppGrid
 import com.brunoos.launcher.ui.AppMenu
@@ -53,6 +55,10 @@ class HomeActivity : Activity() {
     private lateinit var content: FrameLayout
     private lateinit var homeGrid: AppGrid
     private lateinit var homeEmpty: TextView
+    private lateinit var homePage: LinearLayout
+    private lateinit var recentGrid: AppGrid
+    private lateinit var secTitle1: TextView
+    private lateinit var secTitle2: TextView
     private lateinit var nightOverlay: View
     private lateinit var ambient: AmbientView
     private val menu = ArrayList<MenuItem>()
@@ -67,6 +73,7 @@ class HomeActivity : Activity() {
     private var stamp = 0L
     private var loaded = false
     private var hasHome = false
+    private var hasRecents = false
     private var ambientOn = false
     private var signature = "?"
     private var pkgSignature = "?"
@@ -120,7 +127,7 @@ class HomeActivity : Activity() {
         val logo = ImageView(this)
         logo.setImageResource(R.drawable.ic_launcher)
         header.addView(logo, LinearLayout.LayoutParams(Ui.px(68f), Ui.px(68f)))
-        val name = Ui.text(this, 46f, Palette.TEXT, true)
+        val name = Ui.text(this, Type.HEADING, Palette.TEXT, true)
         val sp = SpannableString("BrunoOS")
         sp.setSpan(ForegroundColorSpan(Palette.accent), 5, 7, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         name.text = sp
@@ -146,8 +153,8 @@ class HomeActivity : Activity() {
         val timeBox = LinearLayout(this)
         timeBox.orientation = LinearLayout.VERTICAL
         timeBox.gravity = Gravity.CENTER_HORIZONTAL
-        tvTime = Ui.text(this, 88f, Palette.TEXT, true)
-        tvDate = Ui.text(this, 24f, Palette.TEXT, false)
+        tvTime = Ui.text(this, Type.DISPLAY, Palette.TEXT, true)
+        tvDate = Ui.text(this, Type.SMALL, Palette.TEXT, false)
         timeBox.addView(tvTime, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
         timeBox.addView(tvDate, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { topMargin = Ui.px(6f) })
         clockRow.addView(timeBox, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
@@ -156,9 +163,10 @@ class HomeActivity : Activity() {
         clockRow.addView(divider, LinearLayout.LayoutParams(Ui.px(3f), Ui.px(134f)).apply { leftMargin = Ui.px(42f) })
         val greetBox = LinearLayout(this)
         greetBox.orientation = LinearLayout.VERTICAL
-        tvGreeting = Ui.text(this, 54f, Palette.TEXT, true)
-        val tvSub = Ui.text(this, 31f, Palette.TEXT_DIM, false)
+        tvGreeting = Ui.text(this, Type.TITLE, Palette.TEXT, true)
+        val tvSub = Ui.text(this, Type.SUBTITLE, Palette.TEXT_DIM, false)
         tvSub.text = "Aproveite seu BrunoOS"
+        Ui.shadow(tvTime); Ui.shadow(tvDate); Ui.shadow(tvGreeting); Ui.shadow(tvSub)
         greetBox.addView(tvGreeting, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
         greetBox.addView(tvSub, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { topMargin = Ui.px(10f) })
         clockRow.addView(greetBox, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { leftMargin = Ui.px(60f) })
@@ -172,7 +180,7 @@ class HomeActivity : Activity() {
 
         val menuCol = LinearLayout(this)
         menuCol.orientation = LinearLayout.VERTICAL
-        menuCol.setPadding(Ui.px(25f), Ui.px(30f), 0, 0)
+        menuCol.setPadding(Ui.px(11f), Ui.px(30f), 0, 0)
         val labels = arrayOf("Início", "Aplicativos", "Buscar", "Configurações")
         val icons = intArrayOf(R.drawable.ic_home, R.drawable.ic_apps, R.drawable.ic_search, R.drawable.ic_settings)
         for (i in 0 until 4) {
@@ -191,27 +199,43 @@ class HomeActivity : Activity() {
         content.clipToPadding = false
         body.addView(content, LinearLayout.LayoutParams(0, Ui.MATCH, 1f).apply { leftMargin = Ui.px(10f) })
 
-        homeGrid = AppGrid(this, 4, Ui.px(295f), Ui.px(186f), Ui.px(26f), false)
+        homePage = LinearLayout(this)
+        homePage.orientation = LinearLayout.VERTICAL
+        homePage.clipChildren = false
+        homePage.visibility = View.GONE
+        content.addView(homePage, FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH, Gravity.START))
+
+        secTitle1 = sectionTitle("Streaming")
+        homePage.addView(secTitle1, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { leftMargin = Ui.px(14f) })
+
+        homeGrid = AppGrid(this, 4, Ui.px(295f), Ui.px(166f), Ui.px(22f), false)
         homeGrid.nextFocusUpId = gear.id
         homeGrid.onLongPress = { app -> openAppMenu(app) }
-        homeGrid.visibility = View.GONE
-        content.addView(homeGrid, FrameLayout.LayoutParams(Ui.px(4 * 295f + 3 * 26f + 30f), Ui.MATCH, Gravity.START))
+        homePage.addView(homeGrid, LinearLayout.LayoutParams(Ui.px(4 * 295f + 3 * 22f + 28f), Ui.px(382f)))
 
         homeEmpty = TextView(this)
         homeEmpty.id = View.generateViewId()
         homeEmpty.text = "Nenhum app de streaming encontrado.\nAbra Aplicativos para ver tudo que está instalado."
         homeEmpty.setTextColor(Palette.TEXT)
-        homeEmpty.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.f(28f))
+        homeEmpty.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Ui.f(Type.BODY))
         homeEmpty.gravity = Gravity.CENTER
         homeEmpty.isFocusable = true
-        homeEmpty.background = CardStyle.background(0xFF1B1D1B.toInt(), 0xFF0E100E.toInt(), 26f)
+        homeEmpty.background = CardStyle.background(0xFF1B1D1B.toInt(), 0xFF0E100E.toInt())
         homeEmpty.nextFocusUpId = gear.id
-        homeEmpty.visibility = View.GONE
         homeEmpty.setOnClickListener { showPage(1); menu[1].requestFocus() }
-        content.addView(homeEmpty, FrameLayout.LayoutParams(Ui.px(4 * 295f + 3 * 26f), Ui.px(186f), Gravity.START).apply {
+        homePage.addView(homeEmpty, LinearLayout.LayoutParams(Ui.px(4 * 295f + 3 * 22f), Ui.px(166f)).apply {
             topMargin = Ui.px(14f)
             leftMargin = Ui.px(14f)
         })
+
+        secTitle2 = sectionTitle("Recentes")
+        homePage.addView(secTitle2, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply {
+            leftMargin = Ui.px(14f)
+            topMargin = Ui.px(4f)
+        })
+        recentGrid = AppGrid(this, 6, Ui.px(196f), Ui.px(110f), Ui.px(16f), true)
+        recentGrid.onLongPress = { app -> openAppMenu(app) }
+        homePage.addView(recentGrid, LinearLayout.LayoutParams(Ui.px(6 * 196f + 5 * 16f + 18f), Ui.px(136f)))
 
         // Modo noturno (um único retângulo translúcido) e modo ambiente
         nightOverlay = View(this)
@@ -221,7 +245,35 @@ class HomeActivity : Activity() {
         ambient = AmbientView(this)
         ambient.visibility = View.GONE
         root.addView(ambient, FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH))
+        if (!prefs.introSeen) {
+            prefs.introSeen = true
+            val sp2 = LinearLayout(this)
+            sp2.orientation = LinearLayout.VERTICAL
+            sp2.gravity = Gravity.CENTER
+            sp2.setBackgroundColor(Color.BLACK)
+            val lg = ImageView(this)
+            lg.setImageResource(R.drawable.ic_launcher)
+            sp2.addView(lg, LinearLayout.LayoutParams(Ui.px(120f), Ui.px(120f)))
+            val nm = Ui.text(this, 90f, Palette.TEXT, true)
+            val sp3 = SpannableString("BrunoOS")
+            sp3.setSpan(ForegroundColorSpan(Palette.accent), 5, 7, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            nm.text = sp3
+            sp2.addView(nm, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { topMargin = Ui.px(20f) })
+            val sl = Ui.text(this, Type.SUBTITLE, Palette.TEXT_DIM, false)
+            sl.text = "Sempre com você."
+            sp2.addView(sl, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { topMargin = Ui.px(8f) })
+            root.addView(sp2, FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH))
+            handler.postDelayed({
+                sp2.animate().alpha(0f).setDuration(350).withEndAction { root.removeView(sp2) }.start()
+            }, 1500)
+        }
         return root
+    }
+
+    private fun sectionTitle(t: String): TextView {
+        val v = Ui.text(this, Type.SMALL, Palette.TEXT_DIM, true)
+        v.text = t
+        return v
     }
 
     // ---------- páginas ----------
@@ -235,7 +287,7 @@ class HomeActivity : Activity() {
         applyVisibility()
         linkFocus()
         if (BrunoApp.prefs.animations) {
-            val shown: View? = when (i) { 0 -> if (hasHome) homeGrid else homeEmpty; 1 -> appsGrid; else -> search }
+            val shown: View? = when (i) { 0 -> homePage; 1 -> appsGrid; else -> search }
             shown?.let {
                 it.alpha = 0f
                 it.translationX = Ui.f(40f)
@@ -268,9 +320,14 @@ class HomeActivity : Activity() {
     }
 
     private fun applyVisibility() {
-        val h = loaded && page == 0
-        homeGrid.visibility = if (h && hasHome) View.VISIBLE else View.GONE
-        homeEmpty.visibility = if (h && !hasHome) View.VISIBLE else View.GONE
+        homePage.visibility = if (loaded && page == 0) View.VISIBLE else View.GONE
+        val g = if (hasHome) View.VISIBLE else View.GONE
+        homeGrid.visibility = g
+        secTitle1.visibility = g
+        homeEmpty.visibility = if (hasHome) View.GONE else View.VISIBLE
+        val r = if (hasRecents) View.VISIBLE else View.GONE
+        secTitle2.visibility = r
+        recentGrid.visibility = r
         appsGrid?.visibility = if (page == 1) View.VISIBLE else View.GONE
         search?.visibility = if (page == 2) View.VISIBLE else View.GONE
     }
@@ -288,6 +345,7 @@ class HomeActivity : Activity() {
         val left = menu[page].id
         homeGrid.nextFocusLeftId = left
         homeEmpty.nextFocusLeftId = left
+        recentGrid.nextFocusLeftId = left
         appsGrid?.nextFocusLeftId = left
         search?.let {
             it.field.nextFocusLeftId = left
@@ -322,6 +380,9 @@ class HomeActivity : Activity() {
         streamApps = AppRepository.streaming(visible, p.order)
         val home = AppRepository.homeItems(visible, streamApps, p.favorites)
         val apps = AppRepository.appsOrdered(visible, p.favorites, p.recents)
+        val rec = p.recents.mapNotNull { r ->
+            streamApps.firstOrNull { it.packageName == r } ?: visible.firstOrNull { it.packageName == r }
+        }.take(6)
 
         val pkgSig = visible.joinToString(",") { it.packageName }
         if (pkgSig != pkgSignature) {
@@ -329,12 +390,16 @@ class HomeActivity : Activity() {
             IconCache.clear()
         }
         val sig = pkgSig + "|" + home.joinToString(",") { it.packageName } + "|" +
-            apps.take(20).joinToString(",") { it.packageName } + "|" + p.favorites.joinToString(",")
+            apps.take(20).joinToString(",") { it.packageName } + "|" + p.favorites.joinToString(",") +
+            "|" + rec.joinToString(",") { it.packageName }
         if (sig != signature) {
             signature = sig
             visibleApps = visible
             orderedApps = apps
             hasHome = home.isNotEmpty()
+            hasRecents = rec.isNotEmpty()
+            recentGrid.items = rec
+            secTitle1.text = if (home.size > streamApps.size) "Streaming e favoritos" else "Streaming"
             homeGrid.items = home
             appsGrid?.items = apps
             search?.setSource(visible)

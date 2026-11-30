@@ -19,14 +19,18 @@ import android.view.ViewGroup
 import android.widget.AbsListView
 import android.widget.BaseAdapter
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
+import com.brunoos.launcher.R
 import com.brunoos.launcher.app.BrunoApp
 import com.brunoos.launcher.applications.AppInfo
 import com.brunoos.launcher.applications.AppRepository
 import com.brunoos.launcher.components.CardStyle
 import com.brunoos.launcher.launcher.HomeActivity
+import com.brunoos.launcher.theme.BackgroundView
+import com.brunoos.launcher.theme.Design
 import com.brunoos.launcher.theme.Palette
 import com.brunoos.launcher.utils.DateText
 import com.brunoos.launcher.utils.SystemIntents
@@ -41,7 +45,30 @@ private class Row(
     var action: (() -> Unit)? = null
 )
 
+private val ICONS = mapOf(
+    "Cor de destaque" to R.drawable.ic_palette,
+    "Fundo decorativo" to R.drawable.ic_display,
+    "Modo noturno" to R.drawable.ic_moon,
+    "Modo de desempenho" to R.drawable.ic_speed,
+    "Reduzir animações" to R.drawable.ic_speed,
+    "Modo ambiente" to R.drawable.ic_clock,
+    "Aplicativos visíveis" to R.drawable.ic_apps,
+    "Ordem dos cartões" to R.drawable.ic_sort,
+    "Wi-Fi" to R.drawable.ic_wifi,
+    "Bluetooth" to R.drawable.ic_bluetooth,
+    "Entradas (HDMI/TV)" to R.drawable.ic_display,
+    "Som" to R.drawable.ic_sound,
+    "Tela" to R.drawable.ic_display,
+    "Data e horário" to R.drawable.ic_clock,
+    "Launcher padrão" to R.drawable.ic_home,
+    "Versão instalada" to R.drawable.ic_info,
+    "Dispositivo" to R.drawable.ic_info,
+    "Teclas de atalho" to R.drawable.ic_info,
+    "Reiniciar o launcher" to R.drawable.ic_restart
+)
+
 private class RowView(ctx: Context) : LinearLayout(ctx) {
+    private val icon = ImageView(ctx)
     private val title = Ui.text(ctx, 30f, Palette.TEXT, false)
     private val sub = Ui.text(ctx, 22f, Palette.TEXT_DIM, false)
     private val value = Ui.text(ctx, 26f, Palette.accent, true)
@@ -50,6 +77,7 @@ private class RowView(ctx: Context) : LinearLayout(ctx) {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(Ui.px(28f), Ui.px(12f), Ui.px(28f), Ui.px(12f))
+        addView(icon, LinearLayout.LayoutParams(Ui.px(36f), Ui.px(36f)).apply { rightMargin = Ui.px(22f) })
         val left = LinearLayout(ctx)
         left.orientation = LinearLayout.VERTICAL
         left.addView(title, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
@@ -59,7 +87,15 @@ private class RowView(ctx: Context) : LinearLayout(ctx) {
     }
 
     fun bind(r: Row) {
-        background = CardStyle.background(0x1AFFFFFF, 0x1AFFFFFF, 18f)
+        background = CardStyle.background(0xB30B120C.toInt(), 0xB3070C08.toInt(), Design.RADIUS_S)
+        val res = ICONS[r.title] ?: 0
+        if (res != 0) {
+            icon.setImageResource(res)
+            icon.setColorFilter(Palette.accent)
+            icon.visibility = View.VISIBLE
+        } else {
+            icon.visibility = View.GONE
+        }
         title.text = r.title
         sub.text = r.sub
         sub.visibility = if (r.sub.isEmpty()) View.GONE else View.VISIBLE
@@ -92,7 +128,7 @@ class SettingsActivity : Activity() {
         super.onCreate(savedInstanceState)
         Ui.init(this)
         val root = FrameLayout(this)
-        root.setBackgroundColor(Color.BLACK)
+        root.addView(BackgroundView(this, BrunoApp.prefs.decor), FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH))
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
         col.setPadding(Ui.px(40f), Ui.px(44f), Ui.px(40f), Ui.px(24f))
@@ -100,8 +136,20 @@ class SettingsActivity : Activity() {
 
         tvTitle = Ui.text(this, 50f, Palette.TEXT, true)
         tvSub = Ui.text(this, 27f, Palette.TEXT_DIM, false)
-        col.addView(tvTitle, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
-        col.addView(tvSub, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { topMargin = Ui.px(8f) })
+        Ui.shadow(tvTitle)
+        Ui.shadow(tvSub)
+        val head = LinearLayout(this)
+        head.orientation = LinearLayout.HORIZONTAL
+        head.gravity = Gravity.CENTER_VERTICAL
+        val logo = ImageView(this)
+        logo.setImageResource(R.drawable.ic_launcher)
+        head.addView(logo, LinearLayout.LayoutParams(Ui.px(64f), Ui.px(64f)))
+        val titles = LinearLayout(this)
+        titles.orientation = LinearLayout.VERTICAL
+        titles.addView(tvTitle, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
+        titles.addView(tvSub, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { topMargin = Ui.px(6f) })
+        head.addView(titles, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { leftMargin = Ui.px(22f) })
+        col.addView(head, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP))
 
         list = ListView(this)
         list.divider = ColorDrawable(Color.TRANSPARENT)
