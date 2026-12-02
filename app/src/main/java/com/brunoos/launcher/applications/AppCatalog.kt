@@ -1,6 +1,5 @@
 package com.brunoos.launcher.applications
 
-/** Apps de streaming priorizados. Pacotes variam por aparelho: o primeiro instalado vence. Edite aqui. */
 object AppCatalog {
     class Entry(val label: String, val tint: Int, val tintEnd: Int, val packages: Array<String>)
 

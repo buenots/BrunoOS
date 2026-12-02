@@ -90,7 +90,6 @@ class HomeActivity : Activity() {
         }
     }
 
-    // instalação/remoção/atualização de apps: atualiza a lista na hora (com pequeno atraso para juntar eventos)
     private val pkgReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context?, i: Intent?) {
             handler.removeCallbacks(reload)
@@ -119,7 +118,6 @@ class HomeActivity : Activity() {
         col.clipChildren = false
         root.addView(col, FrameLayout.LayoutParams(minOf(Ui.px(1672f), Ui.screenW), Ui.MATCH, Gravity.CENTER_HORIZONTAL))
 
-        // Cabeçalho
         val header = LinearLayout(this)
         header.orientation = LinearLayout.HORIZONTAL
         header.gravity = Gravity.CENTER_VERTICAL
@@ -145,7 +143,6 @@ class HomeActivity : Activity() {
         gear.nextFocusLeftId = wifi.id
         wifi.nextFocusRightId = gear.id
 
-        // Relógio + saudação
         val clockRow = LinearLayout(this)
         clockRow.orientation = LinearLayout.HORIZONTAL
         clockRow.gravity = Gravity.CENTER_VERTICAL
@@ -172,7 +169,6 @@ class HomeActivity : Activity() {
         clockRow.addView(greetBox, LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP).apply { leftMargin = Ui.px(60f) })
         col.addView(clockRow, LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP).apply { topMargin = Ui.px(55f) })
 
-        // Corpo
         val body = LinearLayout(this)
         body.orientation = LinearLayout.HORIZONTAL
         body.clipChildren = false
@@ -237,7 +233,6 @@ class HomeActivity : Activity() {
         recentGrid.onLongPress = { app -> openAppMenu(app) }
         homePage.addView(recentGrid, LinearLayout.LayoutParams(Ui.px(6 * 196f + 5 * 16f + 18f), Ui.px(136f)))
 
-        // Modo noturno (um único retângulo translúcido) e modo ambiente
         nightOverlay = View(this)
         nightOverlay.setBackgroundColor(0x70000000)
         nightOverlay.visibility = View.GONE
@@ -275,8 +270,6 @@ class HomeActivity : Activity() {
         v.text = t
         return v
     }
-
-    // ---------- páginas ----------
 
     private fun showPage(i: Int) {
         if (i == page) return
@@ -332,7 +325,6 @@ class HomeActivity : Activity() {
         search?.visibility = if (page == 2) View.VISIBLE else View.GONE
     }
 
-    /** Liga o foco entre menu <-> página ativa <-> Wi-Fi/configurações. */
     private fun linkFocus() {
         val target = when (page) {
             0 -> if (hasHome) homeGrid.id else homeEmpty.id
@@ -360,8 +352,6 @@ class HomeActivity : Activity() {
             applyApps(allApps)
         }.show()
     }
-
-    // ---------- dados ----------
 
     private fun reloadApps() {
         Thread {
@@ -411,8 +401,6 @@ class HomeActivity : Activity() {
         }
     }
 
-    // ---------- relógio / rede / noite / ambiente ----------
-
     private val shiftX = intArrayOf(0, 6, 6, 0)
     private val shiftY = intArrayOf(0, 0, 6, 6)
 
@@ -422,11 +410,11 @@ class HomeActivity : Activity() {
         tvDate.text = DateText.date(c)
         val h = c.get(Calendar.HOUR_OF_DAY)
         tvGreeting.text = DateText.greeting(h)
-        // proteção contra burn-in: o layout anda alguns pixels a cada 10 minutos
+
         val k = (c.get(Calendar.MINUTE) / 10) % 4
         col.translationX = Ui.f(shiftX[k].toFloat())
         col.translationY = Ui.f(shiftY[k].toFloat())
-        // modo noturno
+
         val mode = BrunoApp.prefs.night
         val night = mode == 2 || (mode == 0 && (h >= 22 || h < 6))
         nightOverlay.visibility = if (night) View.VISIBLE else View.GONE
@@ -476,8 +464,6 @@ class HomeActivity : Activity() {
         resetIdle()
         return super.dispatchTouchEvent(ev)
     }
-
-    // ---------- ciclo de vida ----------
 
     @Suppress("DEPRECATION")
     override fun onStart() {
@@ -535,14 +521,13 @@ class HomeActivity : Activity() {
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        // Launcher nunca fecha: Voltar só retorna ao Início.
+
         if (page != 0) {
             showPage(0)
             menu[0].requestFocus()
         }
     }
 
-    /** Teclas coloridas e números 1–7 abrem os cartões de streaming; Buscar abre a busca. */
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         when (keyCode) {
             KeyEvent.KEYCODE_SETTINGS, KeyEvent.KEYCODE_MENU -> {

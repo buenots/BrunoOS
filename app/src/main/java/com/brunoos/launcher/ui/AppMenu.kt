@@ -15,7 +15,6 @@ import com.brunoos.launcher.theme.Palette
 import com.brunoos.launcher.utils.SystemIntents
 import com.brunoos.launcher.utils.Ui
 
-/** Menu do OK longo: Abrir, Fixar/Remover favorito, Ocultar, Informações. */
 class AppMenu(private val act: Activity, private val app: AppInfo, private val onChanged: () -> Unit) {
     fun show() {
         val prefs = BrunoApp.prefs

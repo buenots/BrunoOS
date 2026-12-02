@@ -17,7 +17,6 @@ import com.brunoos.launcher.theme.Palette
 import com.brunoos.launcher.utils.Ui
 import com.brunoos.launcher.utils.norm
 
-/** Busca local entre os apps instalados (sem rede). */
 class SearchPage(ctx: Context) : LinearLayout(ctx) {
     val field = EditText(ctx)
     val grid = AppGrid(ctx, 5, Ui.px(232f), Ui.px(150f), Ui.px(22f), true)

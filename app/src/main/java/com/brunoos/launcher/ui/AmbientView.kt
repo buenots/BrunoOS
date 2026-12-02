@@ -11,7 +11,6 @@ import com.brunoos.launcher.utils.DateText
 import com.brunoos.launcher.utils.Ui
 import java.util.Calendar
 
-/** Modo ambiente: tela preta com relógio discreto que muda de lugar a cada minuto (protege contra burn-in). */
 class AmbientView(ctx: Context) : View(ctx) {
     private val tp = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dp = Paint(Paint.ANTI_ALIAS_FLAG)

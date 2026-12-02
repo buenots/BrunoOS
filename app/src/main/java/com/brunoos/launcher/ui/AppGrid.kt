@@ -16,7 +16,6 @@ import com.brunoos.launcher.applications.AppLauncher
 import com.brunoos.launcher.components.AppCard
 import com.brunoos.launcher.utils.norm
 
-/** Grade de apps baseada em GridView (recicla views; D-pad nativo). Lembra o último item focado. */
 class AppGrid(
     ctx: Context, cols: Int,
     private val cardW: Int, private val cardH: Int,
@@ -55,7 +54,7 @@ class AppGrid(
         setOnItemClickListener { _, _, pos, _ ->
             items.getOrNull(pos)?.let { AppLauncher.launch(context, it) }
         }
-        // OK longo (DPAD_CENTER segurado) ou toque longo
+
         setOnItemLongClickListener { _, _, pos, _ ->
             items.getOrNull(pos)?.let { onLongPress?.invoke(it) }
             true
@@ -77,7 +76,6 @@ class AppGrid(
         }
     }
 
-    /** Em listas longas: digitar uma letra pula para o primeiro app com essa inicial. */
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (compact && keyCode >= KeyEvent.KEYCODE_A && keyCode <= KeyEvent.KEYCODE_Z) {
             val ch = 'a' + (keyCode - KeyEvent.KEYCODE_A)

@@ -28,4 +28,3 @@ android {
     }
     kotlinOptions { jvmTarget = "1.8" }
 }
-// Zero dependências além do stdlib do Kotlin: sem AndroidX, sem libs de UI.

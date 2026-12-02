@@ -1,6 +1,5 @@
 package com.brunoos.launcher.theme
 
-/** Tokens de design: um único raio e espessuras de borda para o app todo. */
 object Design {
     const val RADIUS = 26f
     const val RADIUS_S = 18f
@@ -8,7 +7,6 @@ object Design {
     const val BORDER_ON = 4f
 }
 
-/** Escala tipográfica (px na grade de referência 1672x941). */
 object Type {
     const val DISPLAY = 88f
     const val TITLE = 54f

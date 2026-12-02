@@ -43,7 +43,7 @@ class MenuItem(ctx: Context, iconRes: Int, text: String) : LinearLayout(ctx) {
         val bg: GradientDrawable
         val color: Int
         if (active) {
-            // pílula com gradiente sutil
+
             bg = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 intArrayOf(Palette.accent, Palette.mix(Palette.accent, Color.BLACK, 0.22f)))
             if (isFocused) bg.setStroke(Ui.px(3f), Color.WHITE)
@@ -66,7 +66,6 @@ class MenuItem(ctx: Context, iconRes: Int, text: String) : LinearLayout(ctx) {
         invalidate()
     }
 
-    /** Barrinha vertical que marca a página ativa. */
     override fun dispatchDraw(c: Canvas) {
         super.dispatchDraw(c)
         if (active) {

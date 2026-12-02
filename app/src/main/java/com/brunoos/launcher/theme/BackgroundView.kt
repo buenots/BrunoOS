@@ -12,10 +12,6 @@ import android.graphics.Rect
 import android.graphics.Shader
 import android.view.View
 
-/**
- * Fundo estático: os gradientes são desenhados UMA vez num bitmap RGB_565 de meia resolução
- * e depois só copiados para a tela. Sem animação, sem blur.
- */
 class BackgroundView(ctx: Context, private val decor: Boolean) : View(ctx) {
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.DITHER_FLAG)
     private val dst = Rect()

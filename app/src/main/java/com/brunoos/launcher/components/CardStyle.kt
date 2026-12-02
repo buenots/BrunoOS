@@ -10,7 +10,7 @@ import com.brunoos.launcher.theme.Palette
 import com.brunoos.launcher.utils.Ui
 
 object CardStyle {
-    /** Fundo arredondado. Selecionado/focado: borda dupla (halo translúcido + linha) na cor de destaque. */
+
     fun background(c1: Int, c2: Int, radius: Float = Design.RADIUS): StateListDrawable {
         val r = Ui.f(radius)
         val thin = Ui.px(Design.BORDER).coerceAtLeast(1)

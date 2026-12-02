@@ -8,7 +8,6 @@ class Prefs(ctx: Context) {
     private val sp = ctx.applicationContext.getSharedPreferences("brunoos", Context.MODE_PRIVATE)
     private val am = ctx.applicationContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
 
-    /** rebuild=true muda o "stamp": a Home se reconstrói ao voltar (cores, fundo, desempenho). */
     private fun edit(rebuild: Boolean, f: SharedPreferences.Editor.() -> Unit) {
         val e = sp.edit()
         e.f()
@@ -26,7 +25,6 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("decor", true)
         set(v) = edit(true) { putBoolean("decor", v) }
 
-    /** 0 = automático, 1 = completo, 2 = leve */
     var perfMode: Int
         get() = sp.getInt("perf", 0)
         set(v) = edit(true) { putInt("perf", v) }
@@ -35,12 +33,10 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("reduceAnim", false)
         set(v) = edit(true) { putBoolean("reduceAnim", v) }
 
-    /** 0 = automático (22h–6h), 1 = desligado, 2 = sempre */
     var night: Int
         get() = sp.getInt("night", 0)
         set(v) = edit(false) { putInt("night", v) }
 
-    /** Minutos parado até o modo ambiente (0 = desligado). */
     var ambientMinutes: Int
         get() = sp.getInt("ambient", 10)
         set(v) = edit(false) { putInt("ambient", v) }
@@ -54,7 +50,6 @@ class Prefs(ctx: Context) {
     val decor: Boolean get() = decorBackground && !lite
     val animations: Boolean get() = !reduceAnim && !lite
 
-    // ---- listas (ordem preservada, separadas por "|") ----
     private fun getList(key: String): MutableList<String> {
         val s = sp.getString(key, "") ?: ""
         return if (s.isEmpty()) ArrayList() else s.split("|").toMutableList()
@@ -86,7 +81,6 @@ class Prefs(ctx: Context) {
         get() = getList("order")
         set(v) = putList("order", v)
 
-    // ---- apps ocultos ----
     val hidden: Set<String> get() = sp.getStringSet("hidden", null)?.toSet() ?: emptySet()
 
     fun isHidden(pkg: String): Boolean = hidden.contains(pkg)

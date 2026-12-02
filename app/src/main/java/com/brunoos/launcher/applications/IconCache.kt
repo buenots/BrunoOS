@@ -10,7 +10,6 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.util.LruCache
 
-/** Ícones e banners reais dos apps, em bitmaps pequenos e cache limitado. */
 object IconCache {
     private val icons = LruCache<String, Bitmap>(48)
     private val banners = LruCache<String, Bitmap>(16)
@@ -37,7 +36,6 @@ object IconCache {
         return b
     }
 
-    /** Banner de apps de TV (Leanback), com cantos arredondados. null se o app não tiver. */
     fun banner(pm: PackageManager, app: AppInfo, w: Int, h: Int, radius: Float): Bitmap? {
         if (w <= 0 || h <= 0) return null
         val key = app.packageName + "#" + w + "x" + h

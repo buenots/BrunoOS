@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import android.view.Window
 import android.widget.TextView
 
-/** Escala a interface (desenhada em 1672x941) para qualquer resolução/proporção. */
 object Ui {
     const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
     const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -40,7 +39,6 @@ object Ui {
         return t
     }
 
-    /** Sombra leve para texto sobre o fundo com gradiente. */
     fun shadow(t: TextView) = t.setShadowLayer(f(8f), 0f, f(2f), 0xCC000000.toInt())
 
     @Suppress("DEPRECATION")

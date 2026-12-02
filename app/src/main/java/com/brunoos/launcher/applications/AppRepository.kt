@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 
 object AppRepository {
-    /** Lista apps lançáveis (Leanback tem prioridade sobre o launcher comum). Rodar fora da thread principal. */
+
     fun loadInstalled(ctx: Context): List<AppInfo> {
         val pm = ctx.packageManager
         val map = LinkedHashMap<String, AppInfo>()
@@ -25,13 +25,11 @@ object AppRepository {
         return map.values.sortedBy { it.label.lowercase() }
     }
 
-    /** Nomes do catálogo na ordem escolhida pelo usuário (novos ficam no fim). */
     fun orderedLabels(order: List<String>): MutableList<String> =
         AppCatalog.STREAMING.map { it.label }
             .sortedBy { val i = order.indexOf(it); if (i >= 0) i else 1000 }
             .toMutableList()
 
-    /** Só os de streaming realmente instalados, na ordem escolhida. */
     fun streaming(installed: List<AppInfo>, order: List<String>): List<AppInfo> {
         val byPkg = installed.associateBy { it.packageName }
         val out = ArrayList<AppInfo>()
@@ -43,7 +41,6 @@ object AppRepository {
         return out
     }
 
-    /** Home: streaming + favoritos fixados. */
     fun homeItems(visible: List<AppInfo>, stream: List<AppInfo>, favs: List<String>): List<AppInfo> {
         val used = stream.map { it.packageName }.toHashSet()
         val extras = favs.mapNotNull { f -> visible.firstOrNull { it.packageName == f } }
@@ -51,7 +48,6 @@ object AppRepository {
         return stream + extras
     }
 
-    /** Aplicativos: favoritos, depois recentes, depois o resto em ordem alfabética. */
     fun appsOrdered(visible: List<AppInfo>, favs: List<String>, recents: List<String>): List<AppInfo> {
         val byPkg = visible.associateBy { it.packageName }
         val seen = HashSet<String>()

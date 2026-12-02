@@ -27,7 +27,7 @@ class AppCard(ctx: Context, compact: Boolean, private val cardW: Int, private va
     private val star = Ui.text(ctx, if (compact) 26f else 34f, Palette.accent, true)
 
     init {
-        // faixa escura embaixo: o rótulo fica legível em qualquer cor de cartão
+
         val r = Ui.f(Design.RADIUS - 4f)
         strip.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0, 0xB3000000.toInt()))
             .apply { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r) }
@@ -79,7 +79,6 @@ class AppCard(ctx: Context, compact: Boolean, private val cardW: Int, private va
         contentDescription = app.label
     }
 
-    /** Selecionado: cresce com "mola". Pressionado (OK): afunda levemente antes de abrir. */
     private fun applyScale() {
         val anim = BrunoApp.prefs.animations
         val pressed = isPressed

@@ -160,7 +160,7 @@ class SettingsActivity : Activity() {
         list.setPadding(Ui.px(14f), Ui.px(20f), Ui.px(14f), Ui.px(24f))
         list.adapter = adapter
         list.setOnItemClickListener { _, _, p, _ -> rows.getOrNull(p)?.action?.invoke() }
-        // Reordenar: com um cartão "pego", ▲ ▼ movem e OK solta
+
         list.setOnKeyListener { _, keyCode, ev ->
             if (pageId == ORDER && moving >= 0 && ev.action == KeyEvent.ACTION_DOWN) {
                 when (keyCode) {
@@ -200,8 +200,6 @@ class SettingsActivity : Activity() {
             else -> finish()
         }
     }
-
-    // ---------- páginas ----------
 
     private fun showRoot() {
         pageId = ROOT
@@ -327,8 +325,6 @@ class SettingsActivity : Activity() {
         showOrder(to)
     }
 
-    // ---------- ações ----------
-
     private fun isDefaultLauncher(): Boolean {
         val i = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val ri = packageManager.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)
@@ -341,8 +337,6 @@ class SettingsActivity : Activity() {
         startActivity(i)
         Handler(Looper.getMainLooper()).postDelayed({ Process.killProcess(Process.myPid()) }, 400)
     }
-
-    // ---------- adapter ----------
 
     private inner class RowAdapter : BaseAdapter() {
         override fun getCount() = rows.size
